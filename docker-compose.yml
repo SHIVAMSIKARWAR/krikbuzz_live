@@ -1,0 +1,36 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api-1:
+    build: .
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - INSTANCE_ID=api-1
+      - KRIKBUZZ_SIM_ENABLED=1
+      - KRIKBUZZ_DB_PATH=/data/krikbuzz.db
+    volumes:
+      - kb_data:/data
+    ports:
+      - "8001:8000"
+    depends_on:
+      - redis
+
+  api-2:
+    build: .
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - INSTANCE_ID=api-2
+      - KRIKBUZZ_SIM_ENABLED=0
+      - KRIKBUZZ_DB_PATH=/data/krikbuzz.db
+    volumes:
+      - kb_data:/data
+    ports:
+      - "8002:8000"
+    depends_on:
+      - redis
+
+volumes:
+  kb_data:
