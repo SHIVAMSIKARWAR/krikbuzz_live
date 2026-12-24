@@ -1,4 +1,4 @@
-const CACHE_NAME = "krikbuzz-live-v1";
+const CACHE_NAME = "krikbuzz-live-v2";
 const APP_SHELL = ["/", "/static/styles.css", "/static/app.js", "/manifest.json"];
 
 self.addEventListener("install", (event) => {

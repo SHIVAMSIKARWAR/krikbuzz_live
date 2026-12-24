@@ -302,6 +302,28 @@
     loadMyPredictions();
   }
 
+  function clearAuth() {
+    state.token = "";
+    state.user = null;
+    localStorage.removeItem("kb_token");
+    localStorage.removeItem("kb_user");
+    updateAuthUI();
+  }
+
+  async function restoreSession() {
+    const token = state.token;
+    if (!token) return;
+    try {
+      const { user } = await api("/api/auth/session");
+      if (state.token !== token) return;
+      state.user = user;
+      localStorage.setItem("kb_user", JSON.stringify(user));
+      updateAuthUI();
+    } catch (err) {
+      if (err.status === 401 && state.token === token) clearAuth();
+    }
+  }
+
   function openAuthModal() {
     $("authError").classList.add("hidden");
     $("authModal").classList.remove("hidden");
@@ -336,11 +358,8 @@
 
   $("authBtn").addEventListener("click", () => {
     if (state.user) {
-      state.token = "";
-      state.user = null;
-      localStorage.removeItem("kb_token");
-      localStorage.removeItem("kb_user");
-      updateAuthUI();
+      api("/api/auth/session", { method: "DELETE" }).catch(() => {});
+      clearAuth();
       showToast("Signed out");
     } else {
       openAuthModal();
@@ -498,6 +517,7 @@
 
   // Bootstrap
   updateAuthUI();
+  restoreSession();
   refreshMatch();
   loadChat();
   loadLeaderboard();
