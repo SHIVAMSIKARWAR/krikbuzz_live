@@ -1,0 +1,9 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "static"
+
+[[redirects]]
+  from = "/static/*"
+  to = "/:splat"
+  status = 200
